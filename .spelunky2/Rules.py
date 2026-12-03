@@ -1,6 +1,6 @@
 from logging import warning
 from typing import TYPE_CHECKING
-from .enums import WorldName, RuleNames, ItemName, LocationName, JournalName, JOURNAL_SUFFIX, QilinMode
+from .enums import WorldName, RuleNames, ItemName, LocationName, JournalName, JOURNAL_SUFFIX, QilinMode, Spelunky2Goal
 from .Items import locked_items
 
 from BaseClasses import CollectionState
@@ -275,8 +275,16 @@ def can_access_cosmic_ocean(world: "Spelunky2World", state: CollectionState, pla
 
 def set_item_rules(world: "Spelunky2World", player: int):
     for item_name in locked_items:
+        entry = item_name
+        if item_name == ItemName.SHIELD:
+            entry = f"Metal {item_name}"
+        if ((item_name == ItemName.ARROW_OF_LIGHT or item_name == ItemName.EGGPLANT_CROWN)
+                and world.options.goal == Spelunky2Goal.EASY):
+            continue
+        if item_name == ItemName.TRUE_CROWN and world.options.include_hard_locations is not True:
+            continue
         try:
-            set_rule(world.get_location(f"{item_name}{JOURNAL_SUFFIX}"),
+            set_rule(world.get_location(f"{entry}{JOURNAL_SUFFIX}"),
                      lambda state, name=ItemName(item_name).value: has_or_unrestricted(world, state, player, name))
         except KeyError:
             warning(f"[Spelunky2 - set_item_rules] ERROR! No match for '{item_name}' (May end up with impossible seed)")
