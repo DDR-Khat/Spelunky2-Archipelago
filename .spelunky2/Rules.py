@@ -154,7 +154,7 @@ def set_cosmic_ocean_rules(world: "Spelunky2World", player: int):
 
 def has_royalty(world: "Spelunky2World", state: CollectionState, player: int):
     return (
-            has_or_unrestricted(world, state, player, ItemName.UDJAT_EYE)
+            has_or_unrestricted(world, state, player, ItemName.UDJAT_EYE) or world.options.can_udjat_skip
             and
             ((
                      has_jungle(state, player)
